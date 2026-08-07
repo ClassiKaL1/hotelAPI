@@ -1,0 +1,37 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: hotelapi
+      MYSQL_DATABASE: hotelapidb
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    volumes:
+      # Bind-mounted (not env_file) on purpose: docker compose interpolates
+      # "$" in env_file values, which corrupts the "$"-delimited bcrypt hash
+      # in ADMIN_PASSWORD_HASH. Mounting the file avoids that entirely.
+      - ./app/.env:/code/app/.env:ro
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: hotelapi
+      DB_NAME: hotelapidb
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

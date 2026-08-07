@@ -13,6 +13,7 @@ This implementation uses Python :
 - pytest (unit tests)
 - python-jose + bcrypt (JWT authentication)
 - Liquibase (schema migrations, SQL-formatted changelogs)
+- Docker (containerized run of the API + MySQL, see below)
 
 Project Structure :
 app/
@@ -28,6 +29,8 @@ db_init.py       Quick-start table creation via SQLAlchemy (create_all)
 tests/           Unit tests (service layer, mocked repositories)
 db/changelog/    Liquibase changelogs (SQL-formatted) — schema migrations
 sql/             SQL Challenge answer queries
+Dockerfile           Container image for the API (see "How to run the application" below)
+docker-compose.yml   API + MySQL containers for local Docker-based runs
 
 Create the database configuration file. Copy app/.env.example to app/.env and fill in real values:
 
@@ -59,7 +62,7 @@ python -m app.db_init
 This uses SQLAlchemy's Base.metadata.create_all() against the models directly. Simple, but does not support altering existing tables or versioned rollbacks.
 
 Option B — Liquibase (intended path, bonus feature):
-Changelogs are provided in db/changelog/ (SQL-formatted changesets + a YAML master file). They were written and validated for correctness, but could not be executed end-to-end in this environment because Docker Desktop's engine would not start on the development machine (see Known limitations below). To run them once Docker is available:
+Changelogs are provided in db/changelog/ (SQL-formatted changesets + a YAML master file). To run them against a MySQL instance:
 
 
 docker run --rm -v "${PWD}/db/changelog:/liquibase/changelog" liquibase/liquibase \
@@ -68,9 +71,33 @@ docker run --rm -v "${PWD}/db/changelog:/liquibase/changelog" liquibase/liquibas
   --username=root --password=<your MySQL password> update
 How to run the application
 
+Option A — locally with Python:
+
+
 uvicorn app.main:app --reload
 API base URL: http://127.0.0.1:8000
 Interactive docs (Swagger UI): http://127.0.0.1:8000/docs
+
+Option B — with Docker:
+
+A Dockerfile and docker-compose.yml are provided to run the API together with a MySQL container, no local Python/MySQL install required.
+
+
+docker compose up --build
+This starts two containers:
+- db — MySQL 8.0, exposed on host port 3307 (mapped from container port 3306, so it does not collide with a MySQL instance you may already have running locally on 3306).
+- api — the FastAPI app, exposed on host port 8000.
+
+The api container reads app/.env (bind-mounted read-only) for JWT_SECRET_KEY, ADMIN_USERNAME, and ADMIN_PASSWORD_HASH — create it as described above before running compose. The DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME values in app/.env are ignored when running via compose; docker-compose.yml sets those itself so the api container always points at the db container on the compose network.
+
+First run only — create the tables:
+
+
+docker compose exec api python -m app.db_init
+API base URL: http://127.0.0.1:8000
+Interactive docs (Swagger UI): http://127.0.0.1:8000/docs
+
+To stop the stack: docker compose down (add -v to also delete the MySQL data volume).
 
 How to execute tests
 
