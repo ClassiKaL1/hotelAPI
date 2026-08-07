@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
@@ -14,3 +16,5 @@ class CustomerResponse(BaseModel):
     first_name: str
     last_name: str
     email: EmailStr
+    created_date: datetime
+    updated_date: datetime

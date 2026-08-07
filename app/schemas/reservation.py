@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -28,3 +28,5 @@ class ReservationResponse(BaseModel):
     check_out: date
     total_price: Decimal
     status: ReservationStatus
+    created_date: datetime
+    updated_date: datetime

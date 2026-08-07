@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, Field, ConfigDict
 
 class HotelCreate(BaseModel):
@@ -14,3 +16,5 @@ class HotelResponse(HotelCreate):
     name: str
     city: str
     stars: int
+    created_date: datetime
+    updated_date: datetime

@@ -4,7 +4,7 @@ SELECT
 FROM hotels h
 LEFT JOIN reservations r
        ON r.hotel_id = h.id
-      AND r.status = 'active'
+      AND r.status = 'ACTIVE'
 GROUP BY h.id, h.name
 ORDER BY revenue DESC;
 
@@ -22,7 +22,7 @@ SELECT
     SUM(r.total_price) AS revenue
 FROM hotels h
 JOIN reservations r ON r.hotel_id = h.id
-WHERE r.status = 'active'
+WHERE r.status = 'ACTIVE'
 GROUP BY h.id, h.name
 ORDER BY revenue DESC
 LIMIT 5;
